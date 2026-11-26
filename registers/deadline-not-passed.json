@@ -1,0 +1,25 @@
+{
+  "name": "deadline-not-passed",
+  "description": "No entry is registered after the deadline of any attempt and no receipt is registered, so every attempt is pending; the last entry is registered exactly at the deadline of A1, which is not after it.",
+  "complete_within": 30,
+  "entries": [
+    {
+      "at": "2026-11-26T00:00:00Z",
+      "kind": "reservation",
+      "effect": "E1",
+      "attempt": "A1"
+    },
+    {
+      "at": "2026-11-26T00:00:20Z",
+      "kind": "reservation",
+      "effect": "E2",
+      "attempt": "B1"
+    },
+    {
+      "at": "2026-11-26T00:00:30Z",
+      "kind": "reservation",
+      "effect": "E3",
+      "attempt": "C1"
+    }
+  ]
+}

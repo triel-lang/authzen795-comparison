@@ -1,0 +1,26 @@
+{
+  "name": "times-decrease",
+  "description": "The third entry is registered earlier than the second, so the snapshot with it has no verdict, for A1 and for B1: item 8 gives a verdict only for a register whose times do not decrease. Before it, A1 is breached at the second entry and B1 is pending.",
+  "complete_within": 30,
+  "entries": [
+    {
+      "at": "2026-11-26T00:00:00Z",
+      "kind": "reservation",
+      "effect": "E1",
+      "attempt": "A1"
+    },
+    {
+      "at": "2026-11-26T00:00:31Z",
+      "kind": "reservation",
+      "effect": "E2",
+      "attempt": "B1"
+    },
+    {
+      "at": "2026-11-26T00:00:05Z",
+      "kind": "receipt",
+      "effect": "E1",
+      "attempt": "A1",
+      "outcome": "success"
+    }
+  ]
+}

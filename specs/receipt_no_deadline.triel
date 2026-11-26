@@ -1,0 +1,32 @@
+-- Item 8 of openid/authzen#795 (as read on 2026-11-26), for a register
+-- without complete_within: "Without `complete_within`, a missing receipt is
+-- never evidence of non-compliance." The obligation to register a receipt
+-- has no deadline, and an obligation without a deadline is never breached in
+-- TRIEL: it is pending until a receipt is registered, then fulfilled
+-- (MAPPING_RECEIPT.md, decision 10).
+--
+-- One instance is one attempt, mapped as for specs/receipt_deadline.triel
+-- (MAPPING_RECEIPT.md). The invariant is the same as there: on a finite
+-- trace it is U or F (always_never_true, formal/core/TRIEL_Invariants.thy).
+
+SPECIFICATION authzen795_receipt_no_deadline VERSION 1.0.0
+
+SUBJECTS {
+  pep : SYSTEM
+}
+
+TERMS {
+  pep MUST register_receipt
+}
+
+FACTORS {
+  receipt_outcome : String METADATA
+}
+
+INVARIANTS {
+  outcome_of_item_1 : SAFETY :
+    ALWAYS(NOT PRESENT(receipt_outcome)
+           OR receipt_outcome == "success"
+           OR receipt_outcome == "failure"
+           OR receipt_outcome == "unknown")
+}

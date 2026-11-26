@@ -1,0 +1,26 @@
+{
+  "name": "receipt-at-deadline",
+  "description": "The receipt of A1 is registered exactly at its deadline, which is no later than the deadline, so A1 is fulfilled, also after the next entry. B1 has no receipt and no entry after its deadline and is pending.",
+  "complete_within": 30,
+  "entries": [
+    {
+      "at": "2026-11-26T00:00:00Z",
+      "kind": "reservation",
+      "effect": "E1",
+      "attempt": "A1"
+    },
+    {
+      "at": "2026-11-26T00:00:30Z",
+      "kind": "receipt",
+      "effect": "E1",
+      "attempt": "A1",
+      "outcome": "success"
+    },
+    {
+      "at": "2026-11-26T00:00:31Z",
+      "kind": "reservation",
+      "effect": "E2",
+      "attempt": "B1"
+    }
+  ]
+}

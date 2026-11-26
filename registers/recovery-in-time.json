@@ -1,0 +1,20 @@
+{
+  "name": "recovery-in-time",
+  "description": "A recovery receipt that resolves A1 is registered before the deadline; it is read as a receipt for that attempt (decision 4 of MAPPING_RECEIPT.md, question 2), so A1 is fulfilled.",
+  "complete_within": 30,
+  "entries": [
+    {
+      "at": "2026-11-26T00:00:00Z",
+      "kind": "reservation",
+      "effect": "E1",
+      "attempt": "A1"
+    },
+    {
+      "at": "2026-11-26T00:00:25Z",
+      "kind": "recovery",
+      "effect": "E1",
+      "attempt": "A1",
+      "outcome": "success"
+    }
+  ]
+}

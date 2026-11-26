@@ -1,0 +1,20 @@
+{
+  "name": "late-receipt-only",
+  "description": "The only entry after the reservation is the receipt of A1, registered after the deadline: it is an entry after the deadline and not a receipt in time, so A1 is breached.",
+  "complete_within": 30,
+  "entries": [
+    {
+      "at": "2026-11-26T00:00:00Z",
+      "kind": "reservation",
+      "effect": "E1",
+      "attempt": "A1"
+    },
+    {
+      "at": "2026-11-26T00:00:40Z",
+      "kind": "receipt",
+      "effect": "E1",
+      "attempt": "A1",
+      "outcome": "success"
+    }
+  ]
+}

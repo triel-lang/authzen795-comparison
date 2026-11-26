@@ -1,0 +1,26 @@
+{
+  "name": "unknown-in-time",
+  "description": "A receipt with outcome unknown is registered in time, so the obligation of A1 is fulfilled although its result is not known; the status of the obligation is separate from the outcome. B1 is pending.",
+  "complete_within": 30,
+  "entries": [
+    {
+      "at": "2026-11-26T00:00:00Z",
+      "kind": "reservation",
+      "effect": "E1",
+      "attempt": "A1"
+    },
+    {
+      "at": "2026-11-26T00:00:10Z",
+      "kind": "receipt",
+      "effect": "E1",
+      "attempt": "A1",
+      "outcome": "unknown"
+    },
+    {
+      "at": "2026-11-26T00:00:50Z",
+      "kind": "reservation",
+      "effect": "E2",
+      "attempt": "B1"
+    }
+  ]
+}

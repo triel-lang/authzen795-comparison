@@ -1,0 +1,39 @@
+-- Item 8 of openid/authzen#795 (as read on 2026-11-26), with complete_within
+-- = 30: the obligation of the PEP to register a receipt for an attempt is
+-- fulfilled if a receipt for that attempt is registered no later than the
+-- deadline, breached if the register holds an entry registered after the
+-- deadline and no such receipt, and pending otherwise. The deadline is the
+-- registration time of the reservation plus complete_within seconds.
+--
+-- One instance is one attempt: the activation is the reservation of the
+-- attempt, a receipt or recovery receipt for it is the action
+-- register_receipt, and every other entry of the register is a tick at its
+-- time (MAPPING_RECEIPT.md).
+--
+-- The verdict of the obligation reads only the times and the events of the
+-- trace, not the data, so the outcome of a receipt does not change it. The
+-- outcome is the data of the action (receipt_outcome); the invariant marks a
+-- value that is not one of item 1. On a finite trace ALWAYS is never T, only
+-- U or F (always_never_true, formal/core/TRIEL_Invariants.thy).
+
+SPECIFICATION authzen795_receipt_deadline VERSION 1.0.0
+
+SUBJECTS {
+  pep : SYSTEM
+}
+
+TERMS {
+  pep MUST register_receipt WITHIN 30 SECONDS
+}
+
+FACTORS {
+  receipt_outcome : String METADATA
+}
+
+INVARIANTS {
+  outcome_of_item_1 : SAFETY :
+    ALWAYS(NOT PRESENT(receipt_outcome)
+           OR receipt_outcome == "success"
+           OR receipt_outcome == "failure"
+           OR receipt_outcome == "unknown")
+}

@@ -1,0 +1,19 @@
+{
+  "name": "no-deadline",
+  "description": "Without complete_within, a missing receipt is never evidence of non-compliance: A1 has no receipt after 100 seconds and is not breached. Its status is pending, the status of an obligation without a deadline.",
+  "complete_within": null,
+  "entries": [
+    {
+      "at": "2026-11-26T00:00:00Z",
+      "kind": "reservation",
+      "effect": "E1",
+      "attempt": "A1"
+    },
+    {
+      "at": "2026-11-26T00:01:40Z",
+      "kind": "reservation",
+      "effect": "E2",
+      "attempt": "B1"
+    }
+  ]
+}

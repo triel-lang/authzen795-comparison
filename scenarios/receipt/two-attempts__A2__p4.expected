@@ -1,0 +1,6 @@
+SPEC authzen795_receipt_deadline
+ACTIVATION OK
+BLOCK OK
+TYPES OK
+TERM 1 MUST pep register_receipt DEADLINE 1795651240 : FULFILLED
+INVARIANT outcome_of_item_1 : U

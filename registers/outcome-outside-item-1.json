@@ -1,0 +1,20 @@
+{
+  "name": "outcome-outside-item-1",
+  "description": "The receipt of A1 is registered in time with outcome partial, which is not one of the values of item 1: the obligation is fulfilled, as the status does not read the outcome, and the invariant outcome_of_item_1 is F (question 3).",
+  "complete_within": 30,
+  "entries": [
+    {
+      "at": "2026-11-26T00:00:00Z",
+      "kind": "reservation",
+      "effect": "E1",
+      "attempt": "A1"
+    },
+    {
+      "at": "2026-11-26T00:00:10Z",
+      "kind": "receipt",
+      "effect": "E1",
+      "attempt": "A1",
+      "outcome": "partial"
+    }
+  ]
+}

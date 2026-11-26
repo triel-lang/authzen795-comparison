@@ -1,0 +1,38 @@
+{
+  "name": "two-attempts",
+  "description": "A1 is confirmed as not executed and a second attempt A2 of the same effect gets a receipt in time, the conditions of item 6 for the second attempt being taken as met outside the register. A1 has no receipt and is breached once B1 is reserved after its deadline, a status that depends on question 1 (README.md, Items 8 and 9), and A2 is fulfilled.",
+  "complete_within": 30,
+  "entries": [
+    {
+      "at": "2026-11-26T00:00:00Z",
+      "kind": "reservation",
+      "effect": "E1",
+      "attempt": "A1"
+    },
+    {
+      "at": "2026-11-26T00:00:05Z",
+      "kind": "confirmation",
+      "effect": "E1",
+      "attempt": "A1"
+    },
+    {
+      "at": "2026-11-26T00:00:10Z",
+      "kind": "reservation",
+      "effect": "E1",
+      "attempt": "A2"
+    },
+    {
+      "at": "2026-11-26T00:00:20Z",
+      "kind": "receipt",
+      "effect": "E1",
+      "attempt": "A2",
+      "outcome": "success"
+    },
+    {
+      "at": "2026-11-26T00:00:45Z",
+      "kind": "reservation",
+      "effect": "E2",
+      "attempt": "B1"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "name": "decrease-before-reservation",
+  "description": "Times decrease at the reservation of B1, so A1 has no verdict from that entry on. The trace of B1 starts at its reservation and does not see the decrease, so B1 is fulfilled by its receipt in time, although item 8 gives no verdict for this register: a limit of the mapping (decision 8 of MAPPING_RECEIPT.md).",
+  "complete_within": 30,
+  "entries": [
+    {
+      "at": "2026-11-26T00:00:31Z",
+      "kind": "reservation",
+      "effect": "E1",
+      "attempt": "A1"
+    },
+    {
+      "at": "2026-11-26T00:00:05Z",
+      "kind": "reservation",
+      "effect": "E2",
+      "attempt": "B1"
+    },
+    {
+      "at": "2026-11-26T00:00:10Z",
+      "kind": "receipt",
+      "effect": "E2",
+      "attempt": "B1",
+      "outcome": "success"
+    }
+  ]
+}
