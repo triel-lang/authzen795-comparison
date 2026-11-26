@@ -33,8 +33,14 @@ The workflow and a local run fetch the two repositories into `grammar/` and `vat
 | [`MAPPING.md`](MAPPING.md) | every decision of the mapping, and why; the correspondence with the VATE expectations; the hand derivation of the reports |
 | [`mapping/map_vate.py`](mapping/map_vate.py), [`mapping/test_map_vate.py`](mapping/test_map_vate.py) | the mapping script and its tests |
 | `scenarios/dispatch/*.scn`, `scenarios/absence/*.scn` | 35 scenarios written by the script: 17 per specification, and one for the snapshot `fenced` under an assumption |
-| `scenarios/*/*.expected`, `scenarios/*/*.exitcode` | the expected report of `triel check SPEC TRACE --last`, written by hand, and its exit code: 3 when the `LAST` line has BLOCK, 0 when it has ALLOW (`grammar/evaluator/README.md`, Exit codes). The exit codes of the rule were written by hand; those of the absence check were filled in by a one-line shell loop from the `LAST` line of the hand-written report |
+| `scenarios/dispatch/*.expected`, `scenarios/dispatch/*.exitcode`, `scenarios/absence/*.expected`, `scenarios/absence/*.exitcode` | the expected report of `triel check SPEC TRACE --last`, written by hand, and its exit code: 3 when the `LAST` line has BLOCK, 0 when it has ALLOW (`grammar/evaluator/README.md`, Exit codes). The exit codes of the rule were written by hand; those of the absence check were filled in by a one-line shell loop from the `LAST` line of the hand-written report |
 | [`compare/compare.py`](compare/compare.py), [`COMPARISON.md`](COMPARISON.md) | the comparison table and the script that builds it |
+| [`registers/`](registers/) | the eleven registers of item 8, with a moving clock, written for this repository (section "Items 8 and 9") |
+| [`specs/receipt_deadline.triel`](specs/receipt_deadline.triel), [`specs/receipt_no_deadline.triel`](specs/receipt_no_deadline.triel) | the obligation of item 8 to register a receipt for an attempt, with `complete_within` 30 and without it |
+| [`MAPPING_RECEIPT.md`](MAPPING_RECEIPT.md) | every decision of the mapping of the registers, and why |
+| [`mapping/map_registers.py`](mapping/map_registers.py), [`mapping/test_map_registers.py`](mapping/test_map_registers.py) | the mapping script of the registers and its tests |
+| `scenarios/receipt/*.scn`, `scenarios/receipt/*.expected`, `scenarios/receipt/*.exitcode` | 47 scenarios written by the script, one per attempt and snapshot; the expected report of `triel check SPEC TRACE`, without `--last`, written by hand, and its exit code: 0, 4 when the trace is rejected for its time order, 6 when the report has BREACHED or an invariant F |
+| [`compare/finality.py`](compare/finality.py) | the check that a decided status of item 8 stays the same at every later snapshot |
 | [`.github/workflows/compare.yml`](.github/workflows/compare.yml) | the workflow that checks all of the above |
 
 ## The rule
@@ -122,11 +128,83 @@ Each theorem, with its assumptions as stated in the theory files (type annotatio
 - [`breach_certain_completions`](https://github.com/triel-lang/grammar/blob/09c25273e69d3987a12b2a75cfd4a2817b6acb2d/formal/core/TRIEL_Completions.thy#L133) (`TRIEL_Completions.thy`). Assumes `present_free c`, `eval c σ = Some True` and `completion σ σ'`; shows `eval c σ' = Some True`. For the 6 completed snapshots: the condition is true while `prior_confirmed_unexecuted` and `fresh_authorization` (and in three of the six, `03-…/fenced-handoff/completed`, `03-…/live-worker/completed` and `04-…/completed/original`, also `prior_fenced`) are absent, and stays true however they turn out.
 - [`always_never_true`](https://github.com/triel-lang/grammar/blob/09c25273e69d3987a12b2a75cfd4a2817b6acb2d/formal/core/TRIEL_Invariants.thy#L45) (`TRIEL_Invariants.thy`). No assumption: `inv_eval (Always φ) π ≠ Some True`. Why both invariants are U, not T.
 
+## Items 8 and 9
+
+This reading of items 8 and 9 is ours; it has not been reviewed or endorsed by the AuthZEN working group or by the author of #795.
+
+Items 8 and 9 of the Failure semantics in the description of openid/authzen#795, read on 2026-11-26:
+
+> 8. **Deadline and obligation status.** When `complete_within` is present, a verifier reads the status of the obligation for an attempt from the register: *fulfilled* if a receipt for that attempt is registered no later than the deadline; *breached* if the register holds any entry, for any effect or attempt, registered after the deadline and no such receipt; *pending* otherwise. The deadline is the registration time of the reservation entry plus `complete_within` seconds; times are compared as the register records them, with no rounding, so a receipt registered exactly at the deadline fulfils the obligation. This status is separate from the receipt's `outcome`: a receipt with `unknown` registered in time fulfils the obligation. The verdict holds for a register whose registration times do not decrease, read with every entry up to one registered after the deadline. A breach comes after the operation has run, so it cannot turn the decision into a DENY; it is a PEP-conformance finding to report (#521). It stays on record: a later receipt records the result but does not erase the breach, as item 3 keeps the earlier `unknown` record. A breach is not evidence that the operation did not run; item 6 still applies. Without `complete_within`, a missing receipt is never evidence of non-compliance.
+
+> 9. **Finality.** For each attempt, a decided state is final: a `success` or `failure` result established by a receipt or a recovery receipt, or authoritative confirmation that the attempt did not execute. It stays the same at every later state of the register. Only an attempt without a decided state changes (reserved with no receipt, or with a receipt that says `unknown`), and only to a decided state. For a logical effect, only completion is final: an effect whose earlier attempt was confirmed as not executed may later be completed by a new attempt (item 6). A later receipt that contradicts a decided state is a conflict to report, not an update. Shared vectors can check this mechanically: whatever is decided for an attempt at one snapshot, and a completed effect, is the same at every later snapshot. (Credit for `complete_within` and items 8 and 9: Dmitri Chistyakov suggested a deadline for completing the receipt, keeping the status of the obligation apart from the `outcome` inside a receipt, and stating which states are final.)
+
+The VATE vectors have a fixed clock, so they do not test item 8. The eleven registers of [`registers/`](registers/) were written for this repository, each with a moving clock: one JSON file per register, with its entries in the order of registration and a `description` that says what it shows. [`MAPPING_RECEIPT.md`](MAPPING_RECEIPT.md) gives the ten decisions by which `mapping/map_registers.py` turns them into scenarios: one instance of the specification per attempt, one scenario per attempt and per snapshot `pk` (the first k entries of the register) from its reservation on, 47 in all. The registers `deadline-passed` and `deadline-not-passed` are our rendering of the two variants that the description of #795 lists under "What I can contribute" for item 8, "one where the register passes the deadline without a receipt (breached) and one where it does not (pending)"; they are not vectors of the author.
+
+The status of each attempt at each snapshot, in the words of item 8, as the expected reports give it; the last column names the question to the author (below) on which the status depends:
+
+| Register | Attempt | Status at each snapshot | Question |
+|---|---|---|---|
+| deadline-passed | A1 | p1 pending; p2 breached; p3 breached | — |
+| deadline-passed | B1 | p2 pending; p3 pending | — |
+| deadline-not-passed | A1 | p1 pending; p2 pending; p3 pending | — |
+| deadline-not-passed | B1 | p2 pending; p3 pending | — |
+| deadline-not-passed | C1 | p3 pending | — |
+| receipt-at-deadline | A1 | p1 pending; p2 fulfilled; p3 fulfilled | — |
+| receipt-at-deadline | B1 | p3 pending | — |
+| late-receipt-only | A1 | p1 pending; p2 breached | — |
+| unknown-in-time | A1 | p1 pending; p2 fulfilled; p3 fulfilled | — |
+| unknown-in-time | B1 | p3 pending | — |
+| no-deadline | A1 | p1 pending; p2 pending | — |
+| no-deadline | B1 | p2 pending | — |
+| two-attempts | A1 | p1 pending; p2 pending; p3 pending; p4 pending; p5 breached | 1 |
+| two-attempts | A2 | p3 pending; p4 fulfilled; p5 fulfilled | — |
+| two-attempts | B1 | p5 pending | — |
+| recovery-in-time | A1 | p1 pending; p2 fulfilled | 2 |
+| times-decrease | A1 | p1 pending; p2 breached; p3 no verdict | — |
+| times-decrease | B1 | p2 pending; p3 no verdict | — |
+| decrease-before-reservation | A1 | p1 pending; p2 no verdict; p3 no verdict | — |
+| decrease-before-reservation | B1 | p2 pending; p3 fulfilled | — |
+| outcome-outside-item-1 | A1 | p1 pending; p2 fulfilled | 3 |
+
+"no verdict" is a snapshot whose trace holds a decrease of time. For attempt B1 of `decrease-before-reservation` the status is given by the mapping; item 8 gives no verdict for such a register (decision 8). For `no-deadline` item 8 names no status; `pending` is the status of a TRIEL obligation without a deadline (decision 10).
+
+The invariant `outcome_of_item_1` of the two specifications is F only in `outcome-outside-item-1` at p2, where a receipt has the outcome `partial`, which is not one of item 1; it is U in every other report that is not rejected.
+
+### How the expected reports were made
+
+The expected reports were written by hand from the text of items 1, 3, 8 and 9 and the decisions of `MAPPING_RECEIPT.md`, in the report format of the evaluator; they were not generated by a script and were committed before the commit that runs the evaluator on them.
+
+The reports are those of `python3 -I grammar/parser/triel.py check SPEC TRACE`, without `--last`: the question is the status of the obligation, not a decision on the last action. The exit code is 0, 6 when the report has BREACHED or an invariant F, and 4 when the trace is rejected for its time order (two lines, `SPEC` and `TIME ORDER REJECTED ENTRY j`). The workflow runs the evaluator on all 47 scenarios and compares each report, character for character, with the `.expected` file, and the exit code with the `.exitcode` file.
+
+### Finality of the status
+
+[`compare/finality.py`](compare/finality.py) reads the expected reports and checks that a decided status of item 8 (fulfilled or breached) is the same at every later snapshot of the same attempt; a snapshot with no verdict is left out. This is the check that item 9 asks of shared vectors ("whatever is decided for an attempt at one snapshot … is the same at every later snapshot"), applied to the status of the obligation of item 8. It is not the finality of the result of an attempt that item 9 states (success, failure, confirmed as not executed): a receipt with `unknown` in time makes the obligation fulfilled, while the attempt has no decided state under item 9. On the 47 reports it finds 21 attempts and no change of a decided status.
+
+### What the core proves, and what it does not
+
+The verdicts in the reports are computed by the evaluator exported from these theorems of the TRIEL core, at the pinned commit:
+
+- [`deadline_missed_breach`](https://github.com/triel-lang/grammar/blob/09c25273e69d3987a12b2a75cfd4a2817b6acb2d/formal/core/TRIEL_Breach.thy#L102): without the action in the window up to the deadline d, and with an entry of the trace strictly after d, the verdict of the obligation is BREACHED at d.
+- [`fulfilled_at_deadline`](https://github.com/triel-lang/grammar/blob/09c25273e69d3987a12b2a75cfd4a2817b6acb2d/formal/core/TRIEL_Breach.thy#L112): an action at an entry after the activation whose time is exactly the deadline d fulfils the obligation.
+- [`pending_open`](https://github.com/triel-lang/grammar/blob/09c25273e69d3987a12b2a75cfd4a2817b6acb2d/formal/core/TRIEL_Breach.thy#L119): when the verdict of the window is PENDING, no entry of the trace is after the deadline.
+- [`window_final`](https://github.com/triel-lang/grammar/blob/09c25273e69d3987a12b2a75cfd4a2817b6acb2d/formal/core/TRIEL_Breach.thy#L147): on a trace whose times do not decrease, a verdict of the window that is not PENDING stays the same when entries are appended.
+- [`ob_verdict_final`](https://github.com/triel-lang/grammar/blob/09c25273e69d3987a12b2a75cfd4a2817b6acb2d/formal/core/TRIEL_Breach.thy#L178): the same for the verdict of an obligation with a deadline.
+- [`ob_verdict_data_indep`](https://github.com/triel-lang/grammar/blob/09c25273e69d3987a12b2a75cfd4a2817b6acb2d/formal/core/TRIEL_Breach.thy#L747): two traces with the same entries, times and events, the data of the second extending those of the first, give the same verdict of an obligation, so the outcome of a receipt does not change the status.
+- [`run_final`](https://github.com/triel-lang/grammar/blob/09c25273e69d3987a12b2a75cfd4a2817b6acb2d/formal/core/TRIEL_Exec.thy#L3445): a decided line of the report (FULFILLED, BREACHED, an invariant F) stays the same when observations are appended, unless the longer trace is rejected for its time order or for the types of its data.
+
+Nothing here proves that the verdicts of TRIEL say what item 8 says: that is the reading of `MAPPING_RECEIPT.md`, and it is trusted, as are the mapping script, the translator and the code generator (section "What is proved and what is trusted").
+
+### Questions to the author
+
+1. Does an authoritative confirmation that the attempt did not execute (item 9) end the obligation of item 8 for that attempt? We read it as not ending it: in `two-attempts`, A1 is confirmed as not executed, has no receipt, and is breached once the register holds an entry after its deadline (decision 9). Item 8 says "A breach comes after the operation has run", which argues for the other reading, in which A1 would have no obligation left to breach.
+2. Does a recovery receipt count as "a receipt for that attempt"? We read it so, since item 3 says that it references the attempt it resolves (decision 4); in `recovery-in-time`, A1 is fulfilled under this reading and would stay pending under the other.
+3. Does a receipt whose `outcome` is not one of item 1, for example `partial`, fulfil the obligation? We read it so, and the invariant `outcome_of_item_1` reports the value (`outcome-outside-item-1`, decision 5).
+
 ## What the vectors do not cover
 
-- **Deadlines.** The clock of the vectors is fixed (every record and every snapshot is at 2026-10-25T00:00:00Z), so no deadline is tested: neither `complete_within` nor the status of item 8 (fulfilled, breached, pending). The integration checks of the description list two variants with a moving clock for item 8, "one where the register passes the deadline without a receipt (breached) and one where it does not (pending)"; they are not in the vectors and not here.
+- **Deadlines.** Checked on the registers of `registers/` (section "Items 8 and 9"), to the second only: the evaluator reads times to the second, so a register with fractions of a second is not covered.
 - **Item 7** (accepted duplicate risk, a separate new effect linked to the unresolved occurrence): the vectors have no case for it, and the integration checks list one as needed.
-- **Item 9** (finality): not checked here. The scenarios of the two snapshots of a variant are separate traces; nothing here checks that what is decided at one snapshot stays the same at the later one.
+- **Item 9** (finality): checked for the status of the obligation of item 8 by `compare/finality.py`, not for the result of an attempt (success, failure, confirmed as not executed): the reports that it reads carry the status of the obligation only.
 - **No earlier attempt.** The branch in which no attempt was reserved before the dispatch (`prior_attempt_registered` false, condition F, ALLOW) is described and not exercised: every snapshot has a ticket.
 - **The integration checks of VATE** (`fresh_pdp_evaluation`, `pep_atomic_check_and_reserve`, `signed_receipt_registration`) and the events of `interactions.json` (the late dispatch of attempt A, the answer `busy` of the live worker, the rejected repeated ticket) are not modelled.
 - **The original operation.** VATE checks a completed result against the inventory of the original operation; the mapping compares the native outputs only with the inventory of the snapshot.
@@ -143,6 +221,9 @@ python3 -I mapping/map_vate.py --check
 (cd grammar && ghc -O1 -ievaluator/generated -outputdir evaluator/build -o evaluator/triel-eval evaluator/Main.hs)
 python3 -I grammar/parser/triel.py check specs/dispatch_rule.triel scenarios/dispatch/01-lost-response-recovery__with-unknown-observation__pending.scn --last
 python3 -I compare/compare.py --check
+python3 -I mapping/map_registers.py --check
+python3 -I grammar/parser/triel.py check specs/receipt_deadline.triel scenarios/receipt/deadline-passed__A1__p2.scn
+python3 -I compare/finality.py
 ```
 
 ## Licence

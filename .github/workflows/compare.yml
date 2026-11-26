@@ -2,7 +2,7 @@ name: Compare the dispatch rule with the VATE vectors
 
 on:
   push:
-    branches: [main, vate-1, vate-1-wip]
+    branches: [main, vate-1, vate-1-wip, item8]
 
 permissions:
   contents: read
@@ -113,3 +113,52 @@ jobs:
 
       - name: Build the comparison table and compare it with COMPARISON.md
         run: python3 -I compare/compare.py --check
+
+      # Item 8 (README.md, Items 8 and 9): the registers of registers/,
+      # mapped by MAPPING_RECEIPT.md.
+      - name: Tests of the mapping script of the registers
+        run: python3 -I -m unittest discover -s mapping -p 'test_map_registers.py' -v
+
+      - name: Generate the receipt scenarios again and compare them with the committed ones
+        run: python3 -I mapping/map_registers.py --check
+
+      - name: The translator accepts the two receipt specifications
+        run: python3 -I grammar/parser/triel_to_core.py --classify specs/receipt_deadline.triel specs/receipt_no_deadline.triel
+
+      # Without --last: the question is the status of the obligation, not a
+      # decision on the last action. Exit code 6 (a breach or an invariant F
+      # on record) and 4 (a trace rejected for its time order) are expected
+      # results, not failures of the step.
+      - name: triel check on every receipt scenario, against the expected reports
+        run: |
+          status=0
+          n=0
+          for scn in scenarios/receipt/*.scn; do
+            n=$((n + 1))
+            if grep -q '(spec "../specs/receipt_deadline.triel")' "$scn"; then
+              spec=specs/receipt_deadline.triel
+            elif grep -q '(spec "../specs/receipt_no_deadline.triel")' "$scn"; then
+              spec=specs/receipt_no_deadline.triel
+            else
+              echo "::error file=$scn::no known specification"; status=1; continue
+            fi
+            stem="${scn%.scn}"
+            set +e
+            python3 -I grammar/parser/triel.py check "$spec" "$scn" > "$RUNNER_TEMP/out.txt" 2> "$RUNNER_TEMP/err.txt"
+            code=$?
+            set -e
+            want="$(cat "$stem.exitcode")"
+            if diff -u "$stem.expected" "$RUNNER_TEMP/out.txt" > "$RUNNER_TEMP/diff.txt" && [ "$code" = "$want" ]; then
+              echo "same    $scn  exit $code"
+            else
+              status=1
+              echo "::error file=$scn::the report or the exit code differs from the expected one (exit $code, expected $want)"
+              cat "$RUNNER_TEMP/out.txt" "$RUNNER_TEMP/err.txt" "$RUNNER_TEMP/diff.txt"
+            fi
+          done
+          echo "$n receipt scenarios"
+          test "$n" -eq 47
+          exit $status
+
+      - name: A decided status of item 8 stays the same at every later snapshot
+        run: python3 -I compare/finality.py
