@@ -2,6 +2,8 @@
 
 This repository is an aid for comparison: it writes the dispatch rule of item 6 of the Failure semantics of [openid/authzen#795](https://github.com/openid/authzen/issues/795) as a TRIEL specification, with `unknown` read as in item 1, translates the eight variants of the VATE vectors into its input with a mapping script, and puts the reports of the TRIEL evaluator next to the expected PEP conditions of VATE. It is not a test suite that an implementation must pass, and its tables are not a judgement on VATE or on the proposal.
 
+It also reads item 8 (the deadline of the receipt obligation), and checks for its status what item 9 asks of shared vectors, on eleven registers with a moving clock: see [Items 8 and 9](#items-8-and-9).
+
 Individual comparison; not an OpenID Foundation or VATE work product. It has not been reviewed or endorsed by the AuthZEN working group or by the author of the VATE vectors. The VATE files are not redistributed here; they are fetched at the pinned commit. Where a commit message says "independent review", it means a check of this repository by a separate AI agent that took no part in the work, made at the author's request; it is not a review by the AuthZEN working group or by the author of the VATE vectors.
 
 ## Item 6, as read
@@ -68,7 +70,9 @@ The grammar requires an `INVARIANTS` block. On a finite trace `ALWAYS` is never 
 
 The expected reports were committed in `c85a555b2062cbb66e602077aad1ef192adcb0a9`, earlier than commit `eb7d76ad679e2d6f71dde5cd0a17ed9aab3a139f`, which added the CI step that runs the evaluator. Run 1, on that commit, stopped before the evaluator was built: the workflow did not read the pinned sha256 of the manifest from `PINS` (a pattern without digits). Commit `3add11b0cc5c7d626ced89e59079f8ed20938672` changed only that pattern, and the evaluator first ran in run 2 on it ([run 2](https://github.com/triel-lang/authzen795-comparison/actions/runs/43188635519)). In run 2 the output of `triel check` was the committed expected report, character for character, and its exit code the committed one, in all 35 scenarios, and `COMPARISON.md` was the table the script builds. After the first run, `MAPPING.md` was corrected in `3d5ddea93ea6c1070ff960c6ee3d0c8380555bbd` (entry numbers, a section name, the order of work, the field `phase` in the list of fields read, the count of `handoff` records, the paragraph "Consequence" of decision 3, the count of agreeing decisions) and in `331d724aaad50b59fd797568b1d4a130ac4a731d` (the line on when `expected-pep-decision.json` is read, and the words of the two VATE reasons in the correspondence table), the wording of `COMPARISON.md` in `ecc6d80e4f232844af713004d0abf33dd89ae553` (the count of agreeing decisions), and the workflow in `c75efc5cbd6715ec2bb8a9349942c72dea300915` (it also runs on `main`, keeps no credentials, and pins its actions by commit); no mapping decision, scenario or expected report was changed.
 
-The expected reports were written by hand from `MAPPING.md` (section "Hand derivation of the expected reports"), the text of the specifications and the scenarios; no program computed a verdict for them. The evaluator was not built outside the workflow.
+The expected reports were written by hand from `MAPPING.md` (section "Hand derivation of the expected reports"), the text of the specifications and the scenarios; no program computed a verdict for them. When the comparison of item 6 was made, the evaluator was not built outside the workflow.
+
+When items 8 and 9 were added, commit `5d51eb1d333c745726ebf0375592bd8086a56a9e` limited `mapping/map_vate.py --check` and the test of the committed scenarios to `scenarios/dispatch` and `scenarios/absence`, since the scenarios of item 8 are in `scenarios/receipt`, and named those two folders in `MAPPING.md`; no scenario, expected report or mapping decision of item 6 was changed.
 
 ## What the mapping does
 
@@ -166,13 +170,13 @@ The status of each attempt at each snapshot, in the words of item 8, as the expe
 | decrease-before-reservation | B1 | p2 pending; p3 fulfilled | — |
 | outcome-outside-item-1 | A1 | p1 pending; p2 fulfilled | 3 |
 
-"no verdict" is a snapshot whose trace holds a decrease of time. For attempt B1 of `decrease-before-reservation` the status is given by the mapping; item 8 gives no verdict for such a register (decision 8). For `no-deadline` item 8 names no status; `pending` is the status of a TRIEL obligation without a deadline (decision 10).
+"no verdict" is a snapshot whose trace holds a decrease of time. For attempt B1 of `decrease-before-reservation` the status is given by the mapping; item 8 gives no verdict for such a register (decision 8). For `no-deadline` item 8 names no status; `pending` is the status of a TRIEL obligation without a deadline (decision 10). In `times-decrease`, A1 is breached at p2, and the report of p2 stays as it is; at p3 the register holds a decrease of time, and item 8 gives no verdict for it.
 
 The invariant `outcome_of_item_1` of the two specifications is F only in `outcome-outside-item-1` at p2, where a receipt has the outcome `partial`, which is not one of item 1; it is U in every other report that is not rejected.
 
 ### How the expected reports were made
 
-The expected reports were written by hand from the text of items 1, 3, 8 and 9 and the decisions of `MAPPING_RECEIPT.md`, in the report format of the evaluator; they were not generated by a script and were committed before the commit that runs the evaluator on them.
+The expected reports were written by hand from the text of items 1, 3, 8 and 9 and the decisions of `MAPPING_RECEIPT.md`, in the report format of the evaluator: the four header lines, the same in every report of a specification that is not rejected, were inserted from a shell variable; the status and the exit code were typed for each file. They were not generated by a script and were committed before the commit that runs the evaluator on them: in `48aba66a38548a0017197c4fe53175d72daca0f6`, with the registers, the scenarios and `MAPPING_RECEIPT.md`, before `bc80aa9a8843037af5152a3eb838c100a3d1f18f`, which adds the steps of the workflow that run the evaluator. Between the two commits the evaluator was built outside the workflow, with GHC 9.4.7 instead of 9.6.7, and gave the committed report and exit code in all 47 scenarios. No file of `scenarios/receipt/` or `registers/` was changed after `48aba66a38548a0017197c4fe53175d72daca0f6`.
 
 The reports are those of `python3 -I grammar/parser/triel.py check SPEC TRACE`, without `--last`: the question is the status of the obligation, not a decision on the last action. The exit code is 0, 6 when the report has BREACHED or an invariant F, and 4 when the trace is rejected for its time order (two lines, `SPEC` and `TIME ORDER REJECTED ENTRY j`). The workflow runs the evaluator on all 47 scenarios and compares each report, character for character, with the `.expected` file, and the exit code with the `.exitcode` file.
 
@@ -182,7 +186,7 @@ The reports are those of `python3 -I grammar/parser/triel.py check SPEC TRACE`, 
 
 ### What the core proves, and what it does not
 
-The verdicts in the reports are computed by the evaluator exported from these theorems of the TRIEL core, at the pinned commit:
+The verdicts in the reports are computed by the evaluator, which Isabelle exports from the functions of the TRIEL core about which these theorems are proved, at the pinned commit:
 
 - [`deadline_missed_breach`](https://github.com/triel-lang/grammar/blob/09c25273e69d3987a12b2a75cfd4a2817b6acb2d/formal/core/TRIEL_Breach.thy#L102): without the action in the window up to the deadline d, and with an entry of the trace strictly after d, the verdict of the obligation is BREACHED at d.
 - [`fulfilled_at_deadline`](https://github.com/triel-lang/grammar/blob/09c25273e69d3987a12b2a75cfd4a2817b6acb2d/formal/core/TRIEL_Breach.thy#L112): an action at an entry after the activation whose time is exactly the deadline d fulfils the obligation.

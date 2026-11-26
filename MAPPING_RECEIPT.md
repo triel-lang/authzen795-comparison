@@ -2,9 +2,9 @@
 
 This file records every decision by which `mapping/map_registers.py` turns the registers of [`registers/`](registers/) into scenarios of `specs/receipt_deadline.triel` and `specs/receipt_no_deadline.triel`, and why. It was committed, with the registers, the scenarios and the expected reports, before the evaluator was first run on them (README.md, "Items 8 and 9").
 
-The registers were written for this repository. They are not VATE vectors, and the VATE vectors have no register with a moving clock. Item 8 of the Failure semantics of openid/authzen#795, as read on 2026-11-26, is quoted in README.md, with items 1, 3 and 9.
+The registers were written for this repository. They are not VATE vectors, and the VATE vectors have no register with a moving clock. Item 8 of the Failure semantics of openid/authzen#795, as read on 2026-11-26, is quoted in README.md with item 9; item 1 is quoted there in the section "Item 6, as read", and the lines of item 3 on which a decision rests are quoted in that decision.
 
-One `complete_within` for a whole register is a simplification of these vectors: in the description of #795, `complete_within` belongs to the obligation of each attempt, so two attempts in one register could have two different values. Every register here has `complete_within` 30 for all its attempts, or none for all.
+One `complete_within` for a whole register is a simplification of these vectors: item 8 counts the deadline of each attempt from its own reservation entry, and nothing in items 1, 3, 8 and 9 makes the value the same for all attempts of a register. Every register here has `complete_within` 30 for all its attempts, or none for all.
 
 ## Inputs
 
@@ -78,7 +78,7 @@ The snapshot `pk` is the register as it stands after its first k entries. One sc
 
 ## Decision 8: times that decrease
 
-When the time of an entry in the trace of an attempt, from its reservation on, is lower than the time of the entry before it, the evaluator rejects the trace: there is no verdict for that snapshot (register `times-decrease`). Item 8 gives a verdict only for a register whose times do not decrease, so a rejected trace is what it asks for.
+When the time of an entry in the trace of an attempt, from its reservation on, is lower than the time of the entry before it, the evaluator rejects the trace: there is no verdict for that snapshot (register `times-decrease`). Item 8 gives a verdict only for a register whose times do not decrease, so the mapping gives no verdict there, as item 8 gives none.
 
 A decrease before the reservation of an attempt is not in its trace (decision 6), so the attempt gets a status although the register is not one for which item 8 gives a verdict (register `decrease-before-reservation`, attempt B1). This is a limit of the mapping: the script does not check the order of the times of a whole register. It is kept, not hidden: the README gives the status of B1 and says that item 8 gives no verdict for such a register.
 
