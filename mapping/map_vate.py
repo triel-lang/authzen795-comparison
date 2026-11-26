@@ -312,7 +312,7 @@ def main(argv=None) -> int:
         return 2
     target = Path(args.out)
     if args.check:
-        on_disk = {p.relative_to(target).as_posix() for p in target.glob("*/*.scn")}
+        on_disk = {p.relative_to(target).as_posix() for d in ("dispatch", "absence") for p in (target / d).glob("*.scn")}
         status = 0
         for rel in sorted(on_disk | set(out)):
             have = (target / rel).read_text(encoding="utf-8") if rel in on_disk else ""

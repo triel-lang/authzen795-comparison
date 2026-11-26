@@ -147,7 +147,7 @@ class Vectors(unittest.TestCase):
 
     def test_committed_scenarios_are_the_generated_ones(self):
         committed = {p.relative_to(ROOT / "scenarios").as_posix(): p.read_text(encoding="utf-8")
-                     for p in (ROOT / "scenarios").glob("*/*.scn")}
+                     for d in ("dispatch", "absence") for p in (ROOT / "scenarios" / d).glob("*.scn")}
         self.assertEqual(committed, self.out)
 
     def test_each_scenario_has_hand_written_expectations(self):

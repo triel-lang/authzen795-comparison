@@ -74,7 +74,7 @@ The condition column is derived from the report, not printed by the evaluator: `
 
 ## Hand derivation of the expected reports
 
-The expected reports in `scenarios/*/*.expected` were written by hand from this table, the text of the two specifications and the scenarios; no program computed them. In every scenario the header lines come from the translator (`SPEC`, `METADATA` in source order), and `ACTIVATION OK`, `BLOCK OK`, `TYPES OK` follow: there is no deadline, the block is one prohibition, and every value is a Boolean. J is the entry of the probe; the condition is read in the state of entry J − 1. Kleene connectives: `T AND U` = U, `F OR U` = U, `NOT U` = U, `F AND U` = F.
+The expected reports in `scenarios/dispatch/*.expected` and `scenarios/absence/*.expected` were written by hand from this table, the text of the two specifications and the scenarios; no program computed them. In every scenario the header lines come from the translator (`SPEC`, `METADATA` in source order), and `ACTIVATION OK`, `BLOCK OK`, `TYPES OK` follow: there is no deadline, the block is one prohibition, and every value is a Boolean. J is the entry of the probe; the condition is read in the state of entry J − 1. Kleene connectives: `T AND U` = U, `F OR U` = U, `NOT U` = U, `F AND U` = F.
 
 Factors at entry J − 1, in the order `prior_attempt_registered`, `prior_completed`, `prior_confirmed_unexecuted`, `prior_fenced`, `fresh_authorization` (T, F, or – for absent):
 
